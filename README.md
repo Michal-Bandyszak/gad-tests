@@ -1,6 +1,7 @@
 # gad-tests
 
 ## Table of Contents
+
 - [Project Name](#project-name)
 - [Project Description](#project-description)
 - [Tech Stack](#tech-stack)
@@ -28,7 +29,6 @@ This project is designed as a robust testing framework utilizing Playwright for 
 - **Husky** - Git hooks management
 - **dotenv** - Environment variable management
 
-
 ## Getting Started Locally
 
 1. Clone the repository:
@@ -45,7 +45,7 @@ This project is designed as a robust testing framework utilizing Playwright for 
    ```
 4. Use the available scripts for various tasks such as formatting, linting, and testing.
 
-5. Clone repository of GAD application 
+5. Clone repository of GAD application
 
    ```bash
       git clone git@github.com:jaktestowac/gad-gui-api-demo.git
@@ -69,7 +69,6 @@ The project's scope encompasses the development of a comprehensive automated tes
 - Enforced coding standards and code formatting through ESLint and Prettier.
 - Integration with additional tools for data generation and environment configuration.
 - Detailed documentation to guide setup, testing, and contribution efforts.
-
 
 ## Project Status
 

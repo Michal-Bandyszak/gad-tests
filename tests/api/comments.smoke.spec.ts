@@ -41,10 +41,9 @@ test.describe(
           const response = await request.get(apiLinks.commentsUrl);
           const responseJson = await response.json();
 
-          expect(
-            typeof responseJson,
-            'Response should return and object',
-          ).toBe('object');
+          expect(typeof responseJson, 'Response should return and object').toBe(
+            'object',
+          );
         },
       );
 

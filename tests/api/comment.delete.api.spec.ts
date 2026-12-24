@@ -29,7 +29,11 @@ test.describe(
     });
 
     test.beforeEach(async ({ request }) => {
-      responseComment = await prepareAndCreateCommentWithApi(request, headers, articleId);
+      responseComment = await prepareAndCreateCommentWithApi(
+        request,
+        headers,
+        articleId,
+      );
     });
 
     test(
