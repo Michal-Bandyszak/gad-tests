@@ -3,8 +3,8 @@ import * as dotenv from 'dotenv';
 dotenv.config({ override: true });
 
 function requireEnvVariable(envVariable: string): string {
-  const envVariableValue = process.env[envVariable] ?? '[NOT SET]';
-  if (envVariableValue === undefined) {
+  const envVariableValue = process.env[envVariable];
+  if (!envVariableValue) {
     throw new Error(`Environment variable ${envVariable} is not set.`);
   }
   return envVariableValue;
