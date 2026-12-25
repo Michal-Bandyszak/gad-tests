@@ -23,6 +23,13 @@ test.describe(
           actualResponseStatus,
           `expect status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
         ).toBe(expectedStatusCode);
+
+        // Assert deleted comment
+        const expectedStatusDeletedComment = 404;
+        const responseCommentGet = await authRequest.get(
+          `${apiLinks.commentsUrl}/${comment.id}`,
+        );
+        expect(responseCommentGet.status()).toBe(expectedStatusDeletedComment);
       },
     );
 

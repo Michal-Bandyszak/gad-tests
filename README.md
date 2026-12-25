@@ -77,7 +77,7 @@ More in [docs/decision-log.md](docs/decision-log.md) and [docs/coding-standards.
 
 ## Accessibility defects found in the application
 
-Reported by axe-core on GAD 2.9.1. The tests expect exactly this set, so a new or a fixed violation makes them fail.
+Reported by axe-core on GAD 2.9.0. The tests expect exactly this set, so a new or a fixed violation makes them fail.
 
 | Rule                 | Impact   | Problem                                          | Pages              |
 | -------------------- | -------- | ------------------------------------------------ | ------------------ |

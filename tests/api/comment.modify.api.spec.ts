@@ -107,6 +107,15 @@ test.describe('Verify comments modify operations', () => {
             responseCommentStatus,
             `expect status code ${expectedStatusCode}, and received ${responseCommentStatus}`,
           ).toBe(expectedStatusCode);
+
+          // Assert created comment
+          const createdComment = await responseCommentPut.json();
+          const createdCommentGet = await authRequest.get(
+            `${apiLinks.commentsUrl}/${createdComment.id}`,
+          );
+          const createdCommentJson = await createdCommentGet.json();
+          expect.soft(createdCommentJson.body).toEqual(commentData.body);
+          expect.soft(createdCommentJson.article_id).toEqual(article.id);
         },
       );
     },
