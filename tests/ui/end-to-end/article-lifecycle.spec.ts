@@ -2,6 +2,7 @@ import { expect, test } from '@_src/ui/fixtures/merge.fixture';
 import { AddArticleModel } from '@_src/ui/models/article.model';
 
 test.describe.configure({ mode: 'serial' });
+
 test.describe('Create, verify and delete Article', () => {
   let articleData: AddArticleModel;
 

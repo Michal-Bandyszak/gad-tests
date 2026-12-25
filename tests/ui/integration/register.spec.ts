@@ -55,6 +55,7 @@ test.describe('Verify registration', () => {
       await expect(registerPage.emailErrorText).toHaveText(expectedErrorText);
     },
   );
+
   test(
     'Not register with incorrect data - no email provided',
     { tag: ['@GAD-R03-04', '@unhappy_path'] },

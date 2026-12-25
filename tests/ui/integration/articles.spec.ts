@@ -83,6 +83,7 @@ test.describe('Verify articles', () => {
           .toHaveText(articleData.title);
       },
     );
+
     test(
       'should return created article from API',
       { tag: ['@GAD-R07-04', '@logged'] },

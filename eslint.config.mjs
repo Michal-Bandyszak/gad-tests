@@ -1,17 +1,18 @@
-// eslint.config.mjs
+// @ts-check
 import eslint from '@eslint/js';
-import eslintPluginPlaywright from 'eslint-plugin-playwright';
+import playwright from 'eslint-plugin-playwright';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
-  { ignores: ['eslint.config.mjs', 'playwright-report/', 'test-results/'] },
+export default defineConfig(
+  globalIgnores(['eslint.config.mjs', 'playwright-report/', 'test-results/']),
   eslint.configs.recommended,
-  ...tseslint.configs.recommended,
-  eslintPluginPlaywright.configs['flat/recommended'],
+  tseslint.configs.recommended,
+  playwright.configs['flat/recommended'],
   {
     languageOptions: {
       parserOptions: {
-        project: true,
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },

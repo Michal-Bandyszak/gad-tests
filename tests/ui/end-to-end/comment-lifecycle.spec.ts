@@ -45,6 +45,7 @@ test.describe('Create, verify and delete comment', () => {
       });
 
       let editCommentData: AddCommentModel;
+
       await test.step('update comment', async () => {
         // Arrange
         const expectedCommentUpdatePopup = 'Comment was updated';
@@ -82,6 +83,7 @@ test.describe('Create, verify and delete comment', () => {
     { tag: ['@GAD-R05-03', '@logged'] },
     async ({ createRandomArticle }) => {
       let articlePage = createRandomArticle.articlePage;
+
       await test.step('create first comment', async () => {
         // Arrange
         const expectedCommentCreatedPopup = 'Comment was created';
