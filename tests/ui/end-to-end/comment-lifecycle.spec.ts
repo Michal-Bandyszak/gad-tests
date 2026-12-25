@@ -2,7 +2,7 @@ import { prepareRandomComment } from '@_src/factories/comment.factory';
 import { expect, loggedInTest } from '@_src/fixtures';
 import { AddCommentModel } from '@_src/models/comment.model';
 
-loggedInTest.describe('Create, verify and delete comment', () => {
+loggedInTest.describe('Create, verify and update comment', () => {
   loggedInTest(
     'operate on comments',
     { tag: ['@GAD-R05-01', '@GAD-R05-02'] },

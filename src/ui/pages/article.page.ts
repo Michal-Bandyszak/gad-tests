@@ -34,7 +34,7 @@ export class ArticlePage extends BasePage {
 
     return {
       body: commentContainer.locator(':text("comment: ") + span'),
-      link: commentContainer.locator("[id^='gotoComment']"),
+      link: commentContainer.getByRole('link', { name: 'See More...' }),
     };
   }
 

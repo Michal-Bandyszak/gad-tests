@@ -53,23 +53,23 @@ docs/         coding standards and decision log
 
 ## Coverage
 
-| Area                                  | UI  | API | Requirement tags                             |
-| ------------------------------------- | --- | --- | -------------------------------------------- |
-| Main pages and menu                   | yes |     | GAD-R01-01, R01-02, R01-03                   |
-| Login                                 | yes |     | GAD-R02-01                                   |
-| Registration                          | yes |     | GAD-R03-01 to R03-04                         |
-| Articles: create, read, delete        | yes | yes | GAD-R04-01 to R04-04, R06-01, R09-03, R09-05 |
-| Articles: update (PUT, PATCH)         |     | yes | GAD-R010-01, R010-03                         |
-| Article search, validation, responses | yes |     | GAD-R07-01, R07-03, R07-04                   |
-| Comments: create, read, delete        | yes | yes | GAD-R05-01, R05-03, R07-06, R08-04, R08-06   |
-| Comments: update                      | yes | yes | GAD-R05-02, R10-02, R10-03                   |
-| Article and comment lists             |     | yes | GAD-R08-01, R08-02                           |
-| Accessibility (WCAG 2.1 A/AA)         | yes |     |                                              |
+| Area                                  | UI  | API | Requirement tags                                     |
+| ------------------------------------- | --- | --- | ---------------------------------------------------- |
+| Main pages and menu                   | yes |     | GAD-R01-01, R01-02, R01-03                           |
+| Login                                 | yes |     | GAD-R02-01                                           |
+| Registration                          | yes |     | GAD-R03-01 to R03-04                                 |
+| Articles: create, read, delete        | yes | yes | GAD-R04-01 to R04-04, R06-01, R09-03, R09-05         |
+| Articles: update (PUT, PATCH)         |     | yes | GAD-R010-01, R010-03                                 |
+| Article search, validation, responses | yes |     | GAD-R07-01, R07-03, R07-04                           |
+| Comments: create, read, update        | yes | yes | GAD-R05-01 to R05-03, R07-06, R08-04, R10-02, R10-03 |
+| Comments: delete                      |     | yes | GAD-R08-06                                           |
+| Article and comment lists             |     | yes | GAD-R08-01, R08-02                                   |
+| Accessibility (WCAG 2.1 A/AA)         | yes |     |                                                      |
 
 ## Design decisions
 
 - Each parallel worker registers its own user, so there are no stored credentials and no shared account.
-- Tests create the data they need through the API and do not depend on each other or on execution order.
+- Tests do not depend on each other or on execution order. Data a test changes is created for it through the API; read-only checks also use the data GAD ships with.
 - Assertions are web-first (`await expect(...)`) and there are no fixed sleeps.
 - CI runs against a pinned application version.
 
@@ -94,6 +94,7 @@ Reported by axe-core on GAD 2.9.1. The tests expect exactly this set, so a new o
 - Browsers other than Chromium, and mobile viewports.
 - Areas of GAD outside articles, comments and accounts, such as games, the book shop, messenger or surveys.
 - Editing an article through the UI.
+- Deleting a comment through the UI.
 - Authorization between two users, for example editing someone else's article.
 - Performance, security and visual regression testing.
 - Manual accessibility testing: axe finds only part of the WCAG problems.

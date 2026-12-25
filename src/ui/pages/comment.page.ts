@@ -1,11 +1,9 @@
-import { MainMenuComponent } from '@_src/ui/components/main-menu.component';
 import { ArticlePage } from '@_src/ui/pages/article.page';
 import { BasePage } from '@_src/ui/pages/base.page';
 import { EditCommentView } from '@_src/ui/views/edit-comment.view';
 
 export class CommentPage extends BasePage {
   url = '/comment.html';
-  mainMenu = new MainMenuComponent(this.page);
   commentBody = this.page.getByTestId('comment-body');
   editButton = this.page.getByTestId('edit');
   alertPopup = this.page.getByTestId('alert-popup');

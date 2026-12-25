@@ -56,17 +56,21 @@ function check() { ... }
 
 ## Extracting Expected Values from Assertions
 
-- In assertions, values should be extracted and assigned to variables before use in further code.
+- Assign an expected value to a variable when it is reused or needs a name to be understood.
+- Short literals may stay inline in web-first assertions.
 
 **Example:**
 
 ```typescript
 // ✅
-expectedValue = 'My expected text';
-expect(result).toBe(expectedValue);
+const expectedStatusCode = 201;
+expect(response.status()).toBe(expectedStatusCode);
+
+// ✅
+await expect(page).toHaveTitle(/Comments/);
 
 // ❌
-expect(someFunction()).toBe('My expected text');
+expect(response.status()).toBe(201);
 ```
 
 ## AAA (Arrange-Act-Assert)
