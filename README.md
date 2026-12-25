@@ -6,7 +6,7 @@ UI, API and accessibility tests written in Playwright and TypeScript for [GAD](h
 
 The project started in 2024 as a learning project of the Playwright course by [Jaktestować.pl](https://jaktestowac.pl).
 
-Latest HTML report from the main branch: <https://michal-bandyszak.github.io/gad-tests/>
+Every CI run keeps its HTML report as the `playwright-report` artifact.
 
 ## Quick start
 
