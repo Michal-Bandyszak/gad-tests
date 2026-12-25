@@ -1,13 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2021",
-    "module": "CommonJS",
-    "sourceMap": true,
-    "baseUrl": ".",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
     "paths": {
-      "@_src/*": ["src/*"],
-      "@_pw-config": ["playwright.config.ts"],
-      "@_config/*": ["config/*"]
+      "@_src/*": ["./src/*"]
     }
-  }
+  },
+  "include": ["playwright.config.ts", "src", "tests"]
 }

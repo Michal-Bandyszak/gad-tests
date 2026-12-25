@@ -1,10 +1,8 @@
-import { AddArticleModel } from '@_src/ui/models/article.model';
+import { AddArticleModel } from '@_src/models/article.model';
 import { ArticlePage } from '@_src/ui/pages/article.page';
 import { Page } from '@playwright/test';
 
 export class AddArticleView {
-  addArticleButtonLogged = this.page.locator('#add-new');
-  addNewHeader = this.page.getByRole('heading', { name: 'Add New Entry' });
   titleInput = this.page.getByTestId('title-input');
   bodyInput = this.page.getByTestId('body-text');
   saveButton = this.page.getByTestId('save');

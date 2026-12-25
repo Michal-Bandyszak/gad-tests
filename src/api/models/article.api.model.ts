@@ -4,3 +4,7 @@ export interface ArticlePayload {
   date: string;
   image: string;
 }
+
+export interface Article extends ArticlePayload {
+  id: number;
+}

@@ -1,12 +1,15 @@
-# This file contains concept decisions for GAD automation framework
+# Decision log
 
-# Table of Contents
+Concept decisions for the GAD test framework.
 
 1. [Integration of code style tools in framework](#integration-of-code-style-tools-in-framework)
 2. [Use of dotenv in automated tests](#use-of-dotenv-in-automated-tests)
 3. [Use of design patterns like POM, AAA, and composition in automated tests](#use-of-design-patterns-like-pom-aaa-and-composition-in-automated-tests)
 4. [Use of faker in automated tests](#use-of-faker-in-automated-tests)
-5. [Introduction of New Methods Returning Page Objects in Page Object Code] (#introduction-of-new-methods-returning-page-objects)
+5. [Introduction of new methods returning page objects](#introduction-of-new-methods-returning-page-objects)
+6. [One user per parallel worker, no secrets](#user-per-worker)
+7. [Accessibility scans with a list of known defects](#accessibility-known-defects)
+8. [Pinned version of the application under test](#pinned-app-version)
 
 # Decisions
 
@@ -39,7 +42,7 @@ We need static code analysis tools for:
 ## Use of dotenv in automated tests <a id="use-of-dotenv-in-automated-tests"></a>
 
 **ID**: 002  
-**Status**: Decided  
+**Status**: Superseded by 006  
 **Date**: 2024/06/01  
 **Context**: We need a reliable way to manage environment-specific configurations, such as passwords, API keys, database connections, and other sensitive information.
 
@@ -109,9 +112,9 @@ We need static code analysis tools for:
 
 ## Use of faker in automated tests <a id="use-of-faker-in-automated-tests"></a>
 
-**ID**: 004
-**Status**: Decided
-**Date**: 2024/07/05
+**ID**: 004  
+**Status**: Decided  
+**Date**: 2024/07/05  
 **Context**: In our automated tests, we often encounter the need to populate test data with realistic but randomized values, such as names, addresses, dates, and other user-specific information.
 
 **Proposed solution**: Integrate the 'faker' library into our automated tests to generate realistic and randomized test data.
@@ -134,32 +137,75 @@ We need static code analysis tools for:
 
 ## Introduction of New Methods Returning Page Objects in Page Objects Code <a id="introduction-of-new-methods-returning-page-objects"></a>
 
-
 **ID**: 005  
 **Status**: Decided  
 **Date**: 2024/08/22  
 **Context**: As our automation framework evolves, we are introducing a new pattern for our page objects code. This pattern involves the creation of methods within page objects that return new page objects for improved test flow and maintainability.
 
-
 **Proposed solution**: Implement a pattern where methods within page objects return new page objects upon interaction. This approach enhances the organization of our test code and promotes better test maintainability.
 
-
 **Pros**:
-
 
 - Improved test readability - By returning new page objects, the test flow becomes more intuitive and self-explanatory, making it easier for team members to understand and contribute to test scripts.
 - Enhanced page object reusability - This pattern encourages the reuse of existing page methods and objects, reducing code duplication and promoting consistency across tests.
 - Modular test development - The ability to chain page object methods allows for the creation of modular and flexible test scenarios, enhancing test design.
 
-
 **Cons**:
-
 
 - Learning curve - Team members may need some time to become familiar with this pattern, especially if they are accustomed to different approaches.
 - Initial refactoring - Adapting existing page objects to this pattern may require some refactoring effort, which should be considered during implementation.
 
-
 **Decision**: Decided
 
+**Creator**: Michał B
+
+## One user per parallel worker, no secrets <a id="user-per-worker"></a>
+
+**ID**: 006  
+**Status**: Decided  
+**Date**: 2026/12/25  
+**Context**: The tests shared one account read from `.env` or GitHub secrets, and a setup project saved its session. A fresh clone could not run without preparing a user first.
+
+**Proposed solution**: A worker-scoped fixture registers a random user through the API and logs it in, as described in the [Playwright authentication guide](https://playwright.dev/docs/auth). The only setting is an optional `BASE_URL`.
+
+**Pros**: No secrets, no manual setup, parallel workers do not share an account.
+
+**Cons**: Every run adds users to the application database.
+
+**Decision**: Decided. Replaces decision 002.
+
+**Creator**: Michał B
+
+## Accessibility scans with a list of known defects <a id="accessibility-known-defects"></a>
+
+**ID**: 007  
+**Status**: Decided  
+**Date**: 2026/12/25  
+**Context**: The application has real WCAG violations and it is not ours to fix.
+
+**Proposed solution**: Scan the main pages with axe and compare the violated rule ids with a list of known ones per page.
+
+**Pros**: A new violation fails the test, and so does a fixed one, so the list stays accurate. No rule is disabled.
+
+**Cons**: A new element breaking an already listed rule goes unnoticed, because only rule ids are compared.
+
+**Decision**: Decided.
+
+**Creator**: Michał B
+
+## Pinned version of the application under test <a id="pinned-app-version"></a>
+
+**ID**: 008  
+**Status**: Decided  
+**Date**: 2026/12/25  
+**Context**: CI used the `latest` image of GAD, so a new release could break the pipeline without any change in this repository.
+
+**Proposed solution**: Pin the image to `jaktestowac/gad:2.9.0` and upgrade it in a separate pull request.
+
+**Pros**: Reproducible runs.
+
+**Cons**: New releases have to be picked up by hand.
+
+**Decision**: Decided.
 
 **Creator**: Michał B

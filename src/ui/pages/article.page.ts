@@ -1,9 +1,8 @@
-// import { BasePage } from '@_src/pages/base.page';
 import { ArticlesPage } from '@_src/ui/pages/articles.page';
 import { BasePage } from '@_src/ui/pages/base.page';
 import { CommentPage } from '@_src/ui/pages/comment.page';
 import { AddCommentView } from '@_src/ui/views/add-comment.view';
-import { Locator, Page } from '@playwright/test';
+import { Locator } from '@playwright/test';
 
 interface ArticleComment {
   body: Locator;
@@ -16,10 +15,6 @@ export class ArticlePage extends BasePage {
   deleteArticleIcon = this.page.getByTestId('delete');
   addNewCommentButton = this.page.locator('#add-new');
   alertPopup = this.page.getByTestId('alert-popup');
-
-  constructor(page: Page) {
-    super(page);
-  }
 
   async clickAddCommentButton(): Promise<AddCommentView> {
     await this.addNewCommentButton.click();
@@ -39,7 +34,7 @@ export class ArticlePage extends BasePage {
 
     return {
       body: commentContainer.locator(':text("comment: ") + span'),
-      link: commentContainer.locator("[id^='gotoComment']"),
+      link: commentContainer.getByRole('link', { name: 'See More...' }),
     };
   }
 

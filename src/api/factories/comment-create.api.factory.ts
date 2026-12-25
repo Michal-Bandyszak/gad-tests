@@ -1,44 +1,28 @@
 import { prepareCommentPayload } from '@_src/api/factories/comment-payload.api.factory';
-import { CommentPayload } from '@_src/api/models/comment.api.model';
-import { Headers } from '@_src/api/models/headers.api.model';
+import { Comment } from '@_src/api/models/comment.api.model';
 import { apiLinks } from '@_src/api/utils/api.utils';
-import { expect } from '@_src/ui/fixtures/merge.fixture';
-import { APIRequestContext, APIResponse } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 
-export async function prepareAndCreateCommentWithApi(
-  request: APIRequestContext,
-  headers: Headers,
-  articleId: number,
-): Promise<APIResponse> {
-  const commentData = prepareCommentPayload(articleId);
-  return await createCommentWithApi(request, headers, commentData);
-}
 export async function createCommentWithApi(
   request: APIRequestContext,
-  headers: Headers,
-  commentData: CommentPayload,
-): Promise<APIResponse> {
-  const responseComment: APIResponse = await request.post(
-    apiLinks.commentsUrl,
-    {
-      headers,
-      data: commentData,
-    },
-  );
+  articleId: number,
+): Promise<Comment> {
+  const response = await request.post(apiLinks.commentsUrl, {
+    data: prepareCommentPayload(articleId),
+  });
+  expect(
+    response.status(),
+    `Comment was not created: ${await response.text()}`,
+  ).toBe(201);
+  const comment: Comment = await response.json();
 
-  // assert comment
-  const commentJson = await responseComment.json();
-
-  const expectedStatusCode = 200;
+  // The new comment may not be readable immediately.
   await expect(async () => {
-    const responseCommentCreated = await request.get(
-      `${apiLinks.commentsUrl}/${commentJson.id}`,
+    const readResponse = await request.get(
+      `${apiLinks.commentsUrl}/${comment.id}`,
     );
-    expect(
-      responseCommentCreated.status(),
-      `Expected status: ${expectedStatusCode} and observed: ${responseCommentCreated.status()}`,
-    ).toBe(expectedStatusCode);
+    expect(readResponse.status()).toBe(200);
   }).toPass({ timeout: 2_000 });
 
-  return responseComment;
+  return comment;
 }

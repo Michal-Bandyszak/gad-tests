@@ -1,43 +1,20 @@
-import { createArticleWithApi } from '@_src/api/factories/article-create.api.factory';
-import { getAuthorizationHeader } from '@_src/api/factories/authorization-header.api.factory';
-import { createCommentWithApi } from '@_src/api/factories/comment-create.api.factory';
 import { prepareCommentPayload } from '@_src/api/factories/comment-payload.api.factory';
-import { CommentPayload } from '@_src/api/models/comment.api.model';
-import { Headers } from '@_src/api/models/headers.api.model';
 import { apiLinks } from '@_src/api/utils/api.utils';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
-import { APIResponse } from '@playwright/test';
+import { expect, test } from '@_src/fixtures';
 
 test.describe(
   'Verify comments create operations',
   { tag: ['@crud', '@api', '@comments'] },
   () => {
-    let articleId: number;
-    let headers: Headers;
-
-    test.beforeAll('create an article', async ({ request }) => {
-      headers = await getAuthorizationHeader(request);
-      const result = await createArticleWithApi(request, headers);
-
-      if ('responseArticle' in result) {
-        const article = await result.responseArticle.json();
-        articleId = article.id;
-      } else {
-        throw new Error(
-          'Unexpected response structure from createArticleWithApi',
-        );
-      }
-    });
-
     test(
-      'should not create an comment without a logged-in user',
+      'should not create a comment without a logged-in user',
       { tag: '@GAD-R08-04' },
-      async ({ request }) => {
+      async ({ request, article }) => {
         // Arrange
         const expectedStatusCode = 401;
-        const commentData = prepareCommentPayload(articleId);
+        const commentData = prepareCommentPayload(article.id);
 
-        // Arrange
+        // Act
         const response = await request.post(apiLinks.commentsUrl, {
           data: commentData,
         });
@@ -47,36 +24,25 @@ test.describe(
       },
     );
 
-    test.describe('create operations', () => {
-      let responseComment: APIResponse;
-      let commentData: CommentPayload;
+    test(
+      'should create a comment with logged-in user',
+      { tag: '@GAD-R08-04' },
+      async ({ authRequest, article }) => {
+        // Arrange
+        const expectedStatusCode = 201;
+        const commentData = prepareCommentPayload(article.id);
 
-      test.beforeEach('create a comment', async ({ request }) => {
-        commentData = prepareCommentPayload(articleId);
-        responseComment = await createCommentWithApi(
-          request,
-          headers,
-          commentData,
-        );
-      });
-      test(
-        'should create a comment with logged-in user',
-        { tag: '@GAD-R08-04' },
-        async () => {
-          // Arrange
-          const expectedStatusCode = 201;
+        // Act
+        const response = await authRequest.post(apiLinks.commentsUrl, {
+          data: commentData,
+        });
 
-          // Assert
-          const actualResponseStatus = responseComment.status();
-          expect(
-            actualResponseStatus,
-            `expect status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
-          ).toBe(expectedStatusCode);
+        // Assert
+        expect(response.status()).toBe(expectedStatusCode);
 
-          const comment = await responseComment.json();
-          expect.soft(comment.body).toEqual(commentData.body);
-        },
-      );
-    });
+        const comment = await response.json();
+        expect.soft(comment.body).toEqual(commentData.body);
+      },
+    );
   },
 );

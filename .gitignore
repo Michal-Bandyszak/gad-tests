@@ -6,6 +6,4 @@ node_modules/
 /playwright-report/
 /blob-report/
 .env
-tmp/*
-!tmp/.gitkeep
 .DS_Store

@@ -1,56 +1,25 @@
-import { createArticleWithApi } from '@_src/api/factories/article-create.api.factory';
-import { getAuthorizationHeader } from '@_src/api/factories/authorization-header.api.factory';
-import { prepareAndCreateCommentWithApi } from '@_src/api/factories/comment-create.api.factory';
 import { prepareCommentPayload } from '@_src/api/factories/comment-payload.api.factory';
-import { Headers } from '@_src/api/models/headers.api.model';
 import { apiLinks } from '@_src/api/utils/api.utils';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
-import { APIResponse } from '@playwright/test';
+import { expect, test } from '@_src/fixtures';
+import { faker } from '@faker-js/faker/locale/en';
 
 test.describe('Verify comments modify operations', () => {
-  let articleId: number;
-  let headers: Headers;
-  let responseComment: APIResponse;
-
-  test.beforeAll(async ({ request }) => {
-    headers = await getAuthorizationHeader(request);
-    const result = await createArticleWithApi(request, headers);
-
-    if ('responseArticle' in result) {
-      const article = await result.responseArticle.json();
-      articleId = article.id;
-    } else {
-      throw new Error(
-        'Unexpected response structure from createArticleWithApi',
-      );
-    }
-  });
-
-  test.beforeEach(async ({ request }) => {
-    responseComment = await prepareAndCreateCommentWithApi(
-      request,
-      headers,
-      articleId,
-    );
-  });
   test.describe(
-    'Verify articles PUT operations',
+    'Verify comments PUT operations',
     { tag: ['@crud', '@api', '@comment', '@put'] },
     () => {
       test(
         'should modify a comment with logged-in user',
         { tag: '@GAD-R10-02' },
-        async ({ request }) => {
+        async ({ authRequest, comment }) => {
           // Arrange
           const expectedStatusCode = 200;
-          const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId);
+          const modifiedCommentData = prepareCommentPayload(comment.article_id);
 
           // Act
-          const responseCommentModified = await request.put(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          const responseCommentModified = await authRequest.put(
+            `${apiLinks.commentsUrl}/${comment.id}`,
             {
-              headers,
               data: modifiedCommentData,
             },
           );
@@ -63,30 +32,29 @@ test.describe('Verify comments modify operations', () => {
           ).toBe(expectedStatusCode);
 
           // Assert check modified comment
-          const modifiedCommentGet = await request.get(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          const modifiedCommentGet = await authRequest.get(
+            `${apiLinks.commentsUrl}/${comment.id}`,
           );
           const modifiedCommentJson = await modifiedCommentGet.json();
 
           expect
             .soft(modifiedCommentJson.body)
             .toEqual(modifiedCommentData.body);
-          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body);
+          expect.soft(comment.body).not.toEqual(modifiedCommentData.body);
         },
       );
 
       test(
         'should not modify a comment with a non logged-in user',
         { tag: '@GAD-R10-02' },
-        async ({ request }) => {
+        async ({ request, comment }) => {
           // Arrange
           const expectedStatusCode = 401;
-          const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId);
+          const modifiedCommentData = prepareCommentPayload(comment.article_id);
 
           // Act
           const responseCommentNotModified = await request.put(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            `${apiLinks.commentsUrl}/${comment.id}`,
             {
               data: modifiedCommentData,
             },
@@ -101,7 +69,7 @@ test.describe('Verify comments modify operations', () => {
 
           // Assert non modified comment
           const modifiedCommentGet = await request.get(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            `${apiLinks.commentsUrl}/${comment.id}`,
           );
 
           const modifiedCommentGetJson = await modifiedCommentGet.json();
@@ -109,54 +77,66 @@ test.describe('Verify comments modify operations', () => {
           expect
             .soft(modifiedCommentGetJson.body)
             .not.toEqual(modifiedCommentData.body);
-          expect.soft(modifiedCommentGetJson.body).toEqual(commentJson.body);
+          expect.soft(modifiedCommentGetJson.body).toEqual(comment.body);
         },
       );
 
       test(
         'should create a comment with PUT if comment does not exist',
-        { tag: ['@GAD-R10-02', '@api', '@put', '@crud'] },
-        async ({ request }) => {
-          //Arrange
-
+        { tag: '@GAD-R10-02' },
+        async ({ authRequest, article }) => {
+          // Arrange
           const expectedStatusCode = 201;
-          const commentData = prepareCommentPayload(articleId);
+          const unusedCommentId = faker.number.int({
+            min: 1_000_000,
+            max: 1_000_000_000,
+          });
+          const commentData = prepareCommentPayload(article.id);
 
-          const responseCommentPut: APIResponse = await request.put(
-            `${apiLinks.commentsUrl}/${new Date().valueOf()}`,
+          // Act
+          const responseCommentPut = await authRequest.put(
+            `${apiLinks.commentsUrl}/${unusedCommentId}`,
             {
-              headers,
               data: commentData,
             },
           );
 
+          // Assert
           const responseCommentStatus = responseCommentPut.status();
           expect(
             responseCommentStatus,
-            `expect satus code ${expectedStatusCode}, and recieved ${responseCommentStatus}`,
+            `expect status code ${expectedStatusCode}, and received ${responseCommentStatus}`,
           ).toBe(expectedStatusCode);
+
+          // Assert created comment
+          const createdComment = await responseCommentPut.json();
+          const createdCommentGet = await authRequest.get(
+            `${apiLinks.commentsUrl}/${createdComment.id}`,
+          );
+          const createdCommentJson = await createdCommentGet.json();
+          expect.soft(createdCommentJson.body).toEqual(commentData.body);
+          expect.soft(createdCommentJson.article_id).toEqual(article.id);
         },
       );
     },
   );
+
   test.describe(
-    'Verify articles PATCH operations',
+    'Verify comments PATCH operations',
     { tag: ['@crud', '@api', '@comment', '@patch'] },
     () => {
       test(
-        'should  partially modify a comment with logged-in user',
+        'should partially modify a comment with logged-in user',
         { tag: '@GAD-R10-03' },
-        async ({ request }) => {
+        async ({ authRequest, comment }) => {
           // Arrange
           const expectedStatusCode = 200;
-          const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId);
+          const modifiedCommentData = prepareCommentPayload(comment.article_id);
 
           // Act
-          const responseCommentModified = await request.patch(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          const responseCommentModified = await authRequest.patch(
+            `${apiLinks.commentsUrl}/${comment.id}`,
             {
-              headers,
               data: { body: modifiedCommentData.body },
             },
           );
@@ -169,30 +149,29 @@ test.describe('Verify comments modify operations', () => {
           ).toBe(expectedStatusCode);
 
           // Assert check modified comment
-          const modifiedCommentGet = await request.get(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          const modifiedCommentGet = await authRequest.get(
+            `${apiLinks.commentsUrl}/${comment.id}`,
           );
           const modifiedCommentJson = await modifiedCommentGet.json();
 
           expect
             .soft(modifiedCommentJson.body)
             .toEqual(modifiedCommentData.body);
-          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body);
+          expect.soft(comment.body).not.toEqual(modifiedCommentData.body);
         },
       );
 
       test(
         'should not partially modify a comment with a non logged-in user',
         { tag: '@GAD-R10-03' },
-        async ({ request }) => {
+        async ({ request, comment }) => {
           // Arrange
           const expectedStatusCode = 401;
-          const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId);
+          const modifiedCommentData = prepareCommentPayload(comment.article_id);
 
           // Act
           const responseCommentNotModified = await request.patch(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            `${apiLinks.commentsUrl}/${comment.id}`,
             {
               data: { body: modifiedCommentData.body },
             },
@@ -207,7 +186,7 @@ test.describe('Verify comments modify operations', () => {
 
           // Assert non modified comment
           const modifiedCommentGet = await request.get(
-            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            `${apiLinks.commentsUrl}/${comment.id}`,
           );
 
           const modifiedCommentGetJson = await modifiedCommentGet.json();
@@ -215,7 +194,7 @@ test.describe('Verify comments modify operations', () => {
           expect
             .soft(modifiedCommentGetJson.body)
             .not.toEqual(modifiedCommentData.body);
-          expect.soft(modifiedCommentGetJson.body).toEqual(commentJson.body);
+          expect.soft(modifiedCommentGetJson.body).toEqual(comment.body);
         },
       );
     },

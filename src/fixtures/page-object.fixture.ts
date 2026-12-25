@@ -1,7 +1,6 @@
 import { ArticlePage } from '@_src/ui/pages/article.page';
 import { ArticlesPage } from '@_src/ui/pages/articles.page';
 import { CommentsPage } from '@_src/ui/pages/comments.page';
-import { HomePage } from '@_src/ui/pages/home.page';
 import { LoginPage } from '@_src/ui/pages/login.page';
 import { RegisterPage } from '@_src/ui/pages/register.page';
 import { AddArticleView } from '@_src/ui/views/add-article.view';
@@ -12,7 +11,6 @@ interface Pages {
   articlePage: ArticlePage;
   addArticleView: AddArticleView;
   commentsPage: CommentsPage;
-  homePage: HomePage;
   loginPage: LoginPage;
   registerPage: RegisterPage;
 }
@@ -35,11 +33,6 @@ export const pageObjectTest = baseTest.extend<Pages>({
     const commentsPage = new CommentsPage(page);
     await commentsPage.goto();
     await use(commentsPage);
-  },
-  homePage: async ({ page }, use) => {
-    const homePage = new HomePage(page);
-    await homePage.goto();
-    await use(homePage);
   },
   loginPage: async ({ page }, use) => {
     const loginPage = new LoginPage(page);

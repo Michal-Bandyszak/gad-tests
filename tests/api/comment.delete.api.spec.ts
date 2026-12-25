@@ -1,55 +1,20 @@
-import { createArticleWithApi } from '@_src/api/factories/article-create.api.factory';
-import { getAuthorizationHeader } from '@_src/api/factories/authorization-header.api.factory';
-import { prepareAndCreateCommentWithApi } from '@_src/api/factories/comment-create.api.factory';
-import { Headers } from '@_src/api/models/headers.api.model';
 import { apiLinks } from '@_src/api/utils/api.utils';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
-import { APIResponse } from '@playwright/test';
+import { expect, test } from '@_src/fixtures';
 
 test.describe(
   'Verify comments delete operations',
   { tag: ['@crud', '@api', '@comment', '@delete'] },
   () => {
-    let articleId: number;
-    let headers: Headers;
-    let responseComment: APIResponse;
-
-    test.beforeAll(async ({ request }) => {
-      headers = await getAuthorizationHeader(request);
-      const result = await createArticleWithApi(request, headers);
-
-      if ('responseArticle' in result) {
-        const article = await result.responseArticle.json();
-        articleId = article.id;
-      } else {
-        throw new Error(
-          'Unexpected response structure from createArticleWithApi',
-        );
-      }
-    });
-
-    test.beforeEach(async ({ request }) => {
-      responseComment = await prepareAndCreateCommentWithApi(
-        request,
-        headers,
-        articleId,
-      );
-    });
-
     test(
       'should delete a comment with logged-in user',
       { tag: '@GAD-R08-06' },
-      async ({ request }) => {
+      async ({ authRequest, comment }) => {
         // Arrange
         const expectedStatusCode = 200;
-        const comment = await responseComment.json();
 
         // Act
-        const responseCommentDeleted = await request.delete(
+        const responseCommentDeleted = await authRequest.delete(
           `${apiLinks.commentsUrl}/${comment.id}`,
-          {
-            headers,
-          },
         );
 
         // Assert
@@ -58,16 +23,22 @@ test.describe(
           actualResponseStatus,
           `expect status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
         ).toBe(expectedStatusCode);
+
+        // Assert deleted comment
+        const expectedStatusDeletedComment = 404;
+        const responseCommentGet = await authRequest.get(
+          `${apiLinks.commentsUrl}/${comment.id}`,
+        );
+        expect(responseCommentGet.status()).toBe(expectedStatusDeletedComment);
       },
     );
 
     test(
       'should not delete a comment with a non logged-in user',
       { tag: '@GAD-R08-06' },
-      async ({ request }) => {
+      async ({ request, comment }) => {
         // Arrange
         const expectedStatusCode = 401;
-        const comment = await responseComment.json();
 
         // Act
         const responseCommentNotDeleted = await request.delete(
