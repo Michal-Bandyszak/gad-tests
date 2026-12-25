@@ -11,7 +11,6 @@ test.describe(
   () => {
     let responseArticle: APIResponse;
     let headers: Headers;
-    let articleId: number
 
     test.beforeAll('should login', async ({ request }) => {
       headers = await getAuthorizationHeader(request);
@@ -20,10 +19,7 @@ test.describe(
     test.beforeEach('should create article', async ({ request }) => {
       const result = await createArticleWithApi(request, headers);
       responseArticle = result.responseArticle;
-      const article = await responseArticle.json();
-      articleId = article.id;
     });
-    
 
     test(
       'should delete an article with logged-in user',
@@ -50,10 +46,14 @@ test.describe(
         ).toBe(expectedStatusCode);
 
         // Assert check deleted article
-        const responseArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
+        const responseArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
         const expectedDeletedArticleStatusCode = 404;
-        expect(responseArticleGet.status(), `expect status code ${expectedDeletedArticleStatusCode}, and received ${responseArticleGet.status()} `).toBe(expectedDeletedArticleStatusCode)
-        
+        expect(
+          responseArticleGet.status(),
+          `expect status code ${expectedDeletedArticleStatusCode}, and received ${responseArticleGet.status()} `,
+        ).toBe(expectedDeletedArticleStatusCode);
       },
     );
 

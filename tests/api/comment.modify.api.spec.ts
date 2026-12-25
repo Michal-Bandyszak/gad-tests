@@ -27,7 +27,11 @@ test.describe('Verify comments modify operations', () => {
   });
 
   test.beforeEach(async ({ request }) => {
-    responseComment = await prepareAndCreateCommentWithApi(request, headers, articleId);
+    responseComment = await prepareAndCreateCommentWithApi(
+      request,
+      headers,
+      articleId,
+    );
   });
   test.describe(
     'Verify articles PUT operations',
@@ -47,7 +51,7 @@ test.describe('Verify comments modify operations', () => {
             `${apiLinks.commentsUrl}/${commentJson.id}`,
             {
               headers,
-              data: modifiedCommentData
+              data: modifiedCommentData,
             },
           );
 
@@ -59,12 +63,15 @@ test.describe('Verify comments modify operations', () => {
           ).toBe(expectedStatusCode);
 
           // Assert check modified comment
-          const modifiedCommentGet = await request.get(`${apiLinks.commentsUrl}/${commentJson.id}`);
+          const modifiedCommentGet = await request.get(
+            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          );
           const modifiedCommentJson = await modifiedCommentGet.json();
 
-
-          expect.soft(modifiedCommentJson.body).toEqual(modifiedCommentData.body)
-          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body)
+          expect
+            .soft(modifiedCommentJson.body)
+            .toEqual(modifiedCommentData.body);
+          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body);
         },
       );
 
@@ -75,13 +82,14 @@ test.describe('Verify comments modify operations', () => {
           // Arrange
           const expectedStatusCode = 401;
           const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId)
+          const modifiedCommentData = prepareCommentPayload(articleId);
 
           // Act
           const responseCommentNotModified = await request.put(
-            `${apiLinks.commentsUrl}/${commentJson.id}`, {
-            data: modifiedCommentData
-          }
+            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            {
+              data: modifiedCommentData,
+            },
           );
 
           // Assert
@@ -98,7 +106,9 @@ test.describe('Verify comments modify operations', () => {
 
           const modifiedCommentGetJson = await modifiedCommentGet.json();
 
-          expect.soft(modifiedCommentGetJson.body).not.toEqual(modifiedCommentData.body);
+          expect
+            .soft(modifiedCommentGetJson.body)
+            .not.toEqual(modifiedCommentData.body);
           expect.soft(modifiedCommentGetJson.body).toEqual(commentJson.body);
         },
       );
@@ -107,10 +117,10 @@ test.describe('Verify comments modify operations', () => {
         'should create a comment with PUT if comment does not exist',
         { tag: ['@GAD-R10-02', '@api', '@put', '@crud'] },
         async ({ request }) => {
-          //Arrange 
+          //Arrange
 
           const expectedStatusCode = 201;
-          const commentData = prepareCommentPayload(articleId)
+          const commentData = prepareCommentPayload(articleId);
 
           const responseCommentPut: APIResponse = await request.put(
             `${apiLinks.commentsUrl}/${new Date().valueOf()}`,
@@ -123,9 +133,9 @@ test.describe('Verify comments modify operations', () => {
           const responseCommentStatus = responseCommentPut.status();
           expect(
             responseCommentStatus,
-            `expect satus code ${expectedStatusCode}, and recieved ${responseCommentStatus}`
+            `expect satus code ${expectedStatusCode}, and recieved ${responseCommentStatus}`,
           ).toBe(expectedStatusCode);
-        }
+        },
       );
     },
   );
@@ -159,12 +169,15 @@ test.describe('Verify comments modify operations', () => {
           ).toBe(expectedStatusCode);
 
           // Assert check modified comment
-          const modifiedCommentGet = await request.get(`${apiLinks.commentsUrl}/${commentJson.id}`);
+          const modifiedCommentGet = await request.get(
+            `${apiLinks.commentsUrl}/${commentJson.id}`,
+          );
           const modifiedCommentJson = await modifiedCommentGet.json();
 
-
-          expect.soft(modifiedCommentJson.body).toEqual(modifiedCommentData.body)
-          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body)
+          expect
+            .soft(modifiedCommentJson.body)
+            .toEqual(modifiedCommentData.body);
+          expect.soft(commentJson.body).not.toEqual(modifiedCommentData.body);
         },
       );
 
@@ -175,13 +188,14 @@ test.describe('Verify comments modify operations', () => {
           // Arrange
           const expectedStatusCode = 401;
           const commentJson = await responseComment.json();
-          const modifiedCommentData = prepareCommentPayload(articleId)
+          const modifiedCommentData = prepareCommentPayload(articleId);
 
           // Act
           const responseCommentNotModified = await request.patch(
-            `${apiLinks.commentsUrl}/${commentJson.id}`, {
-            data: { body: modifiedCommentData.body }
-          }
+            `${apiLinks.commentsUrl}/${commentJson.id}`,
+            {
+              data: { body: modifiedCommentData.body },
+            },
           );
 
           // Assert
@@ -198,11 +212,12 @@ test.describe('Verify comments modify operations', () => {
 
           const modifiedCommentGetJson = await modifiedCommentGet.json();
 
-          expect.soft(modifiedCommentGetJson.body).not.toEqual(modifiedCommentData.body);
+          expect
+            .soft(modifiedCommentGetJson.body)
+            .not.toEqual(modifiedCommentData.body);
           expect.soft(modifiedCommentGetJson.body).toEqual(commentJson.body);
         },
       );
     },
   );
-})
-
+});

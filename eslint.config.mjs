@@ -1,9 +1,10 @@
 // eslint.config.mjs
 import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
 import eslintPluginPlaywright from 'eslint-plugin-playwright';
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
+  { ignores: ['eslint.config.mjs', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   eslintPluginPlaywright.configs['flat/recommended'],
@@ -11,7 +12,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         project: true,
-        tsconfigRootDir: '.',
+        tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
@@ -28,5 +29,5 @@ export default tseslint.config(
         },
       },
     },
-  }
+  },
 );

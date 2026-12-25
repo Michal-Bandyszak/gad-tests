@@ -22,15 +22,13 @@ export class ArticlePage extends BasePage {
   }
 
   async clickAddCommentButton(): Promise<AddCommentView> {
-    this.addNewCommentButton.click();
+    await this.addNewCommentButton.click();
     return new AddCommentView(this.page);
   }
 
   async deleteArticle(): Promise<ArticlesPage> {
-    this.page.on('dialog', async (dialog) => {
-      await dialog.accept();
-    });
-    this.deleteArticleIcon.click();
+    this.page.once('dialog', (dialog) => dialog.accept());
+    await this.deleteArticleIcon.click();
     return new ArticlesPage(this.page);
   }
 

@@ -12,7 +12,6 @@ test.describe(
   () => {
     let responseArticle: APIResponse;
     let headers: Headers;
-    let articleId: number
 
     test.beforeAll('should login', async ({ request }) => {
       headers = await getAuthorizationHeader(request);
@@ -21,10 +20,7 @@ test.describe(
     test.beforeEach('should create article', async ({ request }) => {
       const result = await createArticleWithApi(request, headers);
       responseArticle = result.responseArticle;
-      const article = await responseArticle.json();
-      articleId = article.id;
     });
-    
 
     test(
       'should modify an article with logged-in user',
@@ -54,14 +50,17 @@ test.describe(
         ).toBe(expectedStatusCode);
 
         // Assert check modified article
-        const modifiedArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
+        const modifiedArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
         const modifiedArticleJson = await modifiedArticleGet.json();
-      
-        expect.soft(modifiedArticleJson.title).toEqual(modifiedArticleData.title)
-        expect.soft(modifiedArticleJson.body).toEqual(modifiedArticleData.body)
-        expect.soft(articleJson.title).not.toEqual(modifiedArticleData.title)
-        expect.soft(articleJson.body).not.toEqual(modifiedArticleData.body)
-        
+
+        expect
+          .soft(modifiedArticleJson.title)
+          .toEqual(modifiedArticleData.title);
+        expect.soft(modifiedArticleJson.body).toEqual(modifiedArticleData.body);
+        expect.soft(articleJson.title).not.toEqual(modifiedArticleData.title);
+        expect.soft(articleJson.body).not.toEqual(modifiedArticleData.body);
       },
     );
 
@@ -80,8 +79,7 @@ test.describe(
           `${apiLinks.articlesUrl}/${articleId}`,
           {
             data: modifiedArticleData,
-          }
-
+          },
         );
 
         // Assert
@@ -90,16 +88,21 @@ test.describe(
           actualResponseStatus,
           `expected status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
         ).toBe(expectedStatusCode);
-     
+
         // Assert check modified article
-        const unModifiedArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
+        const unModifiedArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
         const unModifiedArticleJson = await unModifiedArticleGet.json();
-        
-        expect.soft(unModifiedArticleJson.title).not.toEqual(modifiedArticleData.title)
-        expect.soft(unModifiedArticleJson.body).not.toEqual(modifiedArticleData.body)
-        expect.soft(unModifiedArticleJson.title).toEqual(articleJson.title)
-        expect.soft(unModifiedArticleJson.body).toEqual(articleJson.body)
-       
+
+        expect
+          .soft(unModifiedArticleJson.title)
+          .not.toEqual(modifiedArticleData.title);
+        expect
+          .soft(unModifiedArticleJson.body)
+          .not.toEqual(modifiedArticleData.body);
+        expect.soft(unModifiedArticleJson.title).toEqual(articleJson.title);
+        expect.soft(unModifiedArticleJson.body).toEqual(articleJson.body);
       },
     );
   },
@@ -149,10 +152,14 @@ test.describe(
         ).toBe(expectedStatusCode);
 
         // Assert check modified article
-        const modifiedArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
+        const modifiedArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
         const modifiedArticleJson = await modifiedArticleGet.json();
-      
-        expect.soft(modifiedArticleJson.title).toEqual(modifiedArticleData.title);
+
+        expect
+          .soft(modifiedArticleJson.title)
+          .toEqual(modifiedArticleData.title);
         expect.soft(articleJson.title).not.toEqual(modifiedArticleData.title);
       },
     );
@@ -164,13 +171,13 @@ test.describe(
         // Arrange
         const expectedStatusCode = 401;
         const articleJson = await responseArticle.json();
-        
+
         // Act
         const responseArticleModify = await request.patch(
           `${apiLinks.articlesUrl}/${articleId}`,
           {
             data: { title: 'New Title' }, // Sending a valid title update without headers
-          }
+          },
         );
 
         // Assert
@@ -179,11 +186,13 @@ test.describe(
           actualResponseStatus,
           `expected status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
         ).toBe(expectedStatusCode);
-     
+
         // Assert check modified article
-        const unModifiedArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
+        const unModifiedArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
         const unModifiedArticleJson = await unModifiedArticleGet.json();
-        
+
         expect.soft(unModifiedArticleJson.title).toEqual(articleJson.title);
       },
     );
@@ -198,7 +207,7 @@ test.describe(
         const expectedErrorMessage = `One of field is invalid (empty, invalid or too long) or there are some additional fields: Field validation: "${nonExistingField}" not in [id,user_id,title,body,date,image]`;
 
         const articleJson = await responseArticle.json();
-        
+
         const modifiedArticleData: { [key: string]: string } = {};
         modifiedArticleData[nonExistingField] = 'Hello';
 
@@ -208,23 +217,27 @@ test.describe(
           {
             headers,
             data: modifiedArticleData,
-          }
+          },
         );
 
         // Assert
         const actualResponseStatus = responseArticleModify.status();
-        
+
         expect(
           actualResponseStatus,
           `expected status code ${expectedStatusCode}, and received ${actualResponseStatus}`,
         ).toBe(expectedStatusCode);
-     
-        // Assert check modified article remains unchanged
-        const unModifiedArticleGet = await request.get(`${apiLinks.articlesUrl}/${articleId}`);
-        const unModifiedArticleGetJson = await responseArticleModify.json()
-        expect.soft(unModifiedArticleGetJson.error.message).toEqual(expectedErrorMessage);
+
+        const errorJson = await responseArticleModify.json();
+        expect.soft(errorJson.error.message).toEqual(expectedErrorMessage);
+
+        // Assert article remains unchanged
+        const unModifiedArticleGet = await request.get(
+          `${apiLinks.articlesUrl}/${articleId}`,
+        );
+        const unModifiedArticleJson = await unModifiedArticleGet.json();
+        expect.soft(unModifiedArticleJson.title).toEqual(articleJson.title);
       },
     );
   },
 );
-

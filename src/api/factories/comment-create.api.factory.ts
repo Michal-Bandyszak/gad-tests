@@ -5,20 +5,18 @@ import { apiLinks } from '@_src/api/utils/api.utils';
 import { expect } from '@_src/ui/fixtures/merge.fixture';
 import { APIRequestContext, APIResponse } from '@playwright/test';
 
-type CommentSource = { articleId: number } | { commentData: CommentPayload };
-
 export async function prepareAndCreateCommentWithApi(
   request: APIRequestContext,
   headers: Headers,
-  articleId: number
+  articleId: number,
 ): Promise<APIResponse> {
   const commentData = prepareCommentPayload(articleId);
-  return await createCommentWithApi(request, headers, commentData)
+  return await createCommentWithApi(request, headers, commentData);
 }
 export async function createCommentWithApi(
   request: APIRequestContext,
   headers: Headers,
-  commentData: CommentPayload
+  commentData: CommentPayload,
 ): Promise<APIResponse> {
   const responseComment: APIResponse = await request.post(
     apiLinks.commentsUrl,

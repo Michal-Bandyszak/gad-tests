@@ -2,7 +2,7 @@ name: e2e Playwright GAD tests
 
 on:
   pull_request:
-    branches: ["main"]
+    branches: ['main']
   workflow_dispatch:
 
 jobs:
@@ -15,16 +15,15 @@ jobs:
         ports:
           - 3000:3000
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: "npm"
-          registry-url: "https://npm.pkg.github.com"
-          cache-dependency-path: "**/package-lock.json"
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
       - name: Install dependencies
         run: |
-          npm i
+          npm ci
       - name: Install Playwright Browsers
         run: |
           npx playwright install --with-deps chromium

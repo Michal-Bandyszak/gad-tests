@@ -18,16 +18,13 @@ test.describe(
 
             expect(response.status()).toBe(expectedStatusCode);
           });
-          await test.step(
-            'GET articles should return at least one article',
-            async () => {
-              const expectedMinArticleCount = 1;
+          await test.step('GET articles should return at least one article', async () => {
+            const expectedMinArticleCount = 1;
 
-              expect(responseJson.length).toBeGreaterThanOrEqual(
-                expectedMinArticleCount,
-              );
-            },
-          );
+            expect(responseJson.length).toBeGreaterThanOrEqual(
+              expectedMinArticleCount,
+            );
+          });
 
           const expectedRequiredFields = [
             'id',
@@ -38,11 +35,11 @@ test.describe(
           ];
           const article = responseJson[0];
 
-          expectedRequiredFields.forEach(async (key) => {
+          for (const key of expectedRequiredFields) {
             await test.step(`Response object contains required field: ${key}`, async () => {
               expect.soft(article).toHaveProperty(key);
             });
-          });
+          }
         },
       );
     });
