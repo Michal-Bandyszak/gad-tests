@@ -26,7 +26,7 @@ export default defineConfig(
     settings: {
       playwright: {
         globalAliases: {
-          test: ['setup'],
+          test: ['loggedInTest'],
         },
       },
     },

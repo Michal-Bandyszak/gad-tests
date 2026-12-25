@@ -1,22 +1,14 @@
-import { prepareRandomUser } from '@_src/ui/factories/user.factory';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
-import { RegisterUserModel } from '@_src/ui/models/user.model';
+import { prepareRandomUser } from '@_src/factories/user.factory';
+import { expect, test } from '@_src/fixtures';
 
 test.describe('Verify registration', () => {
-  let registerUserData: RegisterUserModel;
-
-  test.beforeEach(async ({}) => {
-    registerUserData = prepareRandomUser();
-  });
-
   test(
     'Register with correct data and login',
     { tag: ['@GAD-R03-01', '@GAD-R03-02', '@GAD-R03-03'] },
-    async ({ registerPage }) => {
+    async ({ registerPage, page }) => {
       // Arrange
+      const registerUserData = prepareRandomUser();
       const expectedAlertPopupText = 'User created';
-      const expectedWelcomeTitle = 'Welcome';
-      const expectedLoginTitle = 'Login';
 
       // Act
       const loginPage = await registerPage.register(registerUserData);
@@ -24,18 +16,12 @@ test.describe('Verify registration', () => {
       // Assert
       await expect(registerPage.alertPopup).toHaveText(expectedAlertPopupText);
 
-      await loginPage.waitForPageToLoadURL();
-      const title = await loginPage.getTitle();
-      expect.soft(title).toContain(expectedLoginTitle);
+      await expect(page).toHaveURL(/\/login/);
+      await expect.soft(page).toHaveTitle(/Login/);
 
       // Assert test login
-      const welcomePage = await loginPage.login({
-        userEmail: registerUserData.userEmail,
-        userPassword: registerUserData.userPassword,
-      });
-
-      const titleWelcome = await welcomePage.getTitle();
-      expect(titleWelcome).toContain(expectedWelcomeTitle);
+      await loginPage.login(registerUserData);
+      await expect(page).toHaveTitle(/Welcome/);
     },
   );
 
@@ -45,13 +31,12 @@ test.describe('Verify registration', () => {
     async ({ registerPage }) => {
       // Arrange
       const expectedErrorText = 'Please provide a valid email address';
-      registerUserData.userEmail = '#$%';
+      const registerUserData = { ...prepareRandomUser(), userEmail: '#$%' };
 
       // Act
-      await registerPage.goto();
       await registerPage.register(registerUserData);
 
-      //Assert
+      // Assert
       await expect(registerPage.emailErrorText).toHaveText(expectedErrorText);
     },
   );
@@ -62,6 +47,7 @@ test.describe('Verify registration', () => {
     async ({ registerPage }) => {
       // Arrange
       const expectedErrorText = 'This field is required';
+      const registerUserData = prepareRandomUser();
 
       // Act
       await registerPage.firstNameInput.fill(registerUserData.userFirstName);
@@ -69,7 +55,7 @@ test.describe('Verify registration', () => {
       await registerPage.userPasswordInput.fill(registerUserData.userPassword);
       await registerPage.registerButton.click();
 
-      //Assert
+      // Assert
       await expect(registerPage.emailErrorText).toHaveText(expectedErrorText);
     },
   );

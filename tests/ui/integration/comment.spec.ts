@@ -1,17 +1,17 @@
-import { prepareRandomComment } from '@_src/ui/factories/comment.factory';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
+import { prepareRandomComment } from '@_src/factories/comment.factory';
+import { expect, loggedInTest } from '@_src/fixtures';
 import { waitForResponse } from '@_src/ui/utils/wait.util';
 
-test.describe('Verify comment', () => {
-  test(
+loggedInTest.describe('Verify comment', () => {
+  loggedInTest(
     'should return created comment',
-    { tag: ['@GAD-R07-06', '@logged'] },
-    async ({ createRandomArticle, page }) => {
+    { tag: '@GAD-R07-06' },
+    async ({ article, articlePage, page }) => {
       // Arrange
       const expectedCommentCreatedPopup = 'Comment was created';
 
       const newCommentData = prepareRandomComment();
-      let articlePage = createRandomArticle.articlePage;
+      await articlePage.goto(`?id=${article.id}`);
       const addCommentView = await articlePage.clickAddCommentButton();
 
       const waitParams = {
@@ -23,7 +23,7 @@ test.describe('Verify comment', () => {
       const responsePromise = waitForResponse(waitParams);
 
       // Act
-      articlePage = await addCommentView.createComment(newCommentData);
+      await addCommentView.createComment(newCommentData);
       const response = await responsePromise;
 
       // Assert

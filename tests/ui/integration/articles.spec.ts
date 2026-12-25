@@ -1,11 +1,11 @@
-import { prepareRandomArticle } from '@_src/ui/factories/article.factory';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
+import { prepareRandomArticle } from '@_src/factories/article.factory';
+import { expect, loggedInTest } from '@_src/fixtures';
 import { waitForResponse } from '@_src/ui/utils/wait.util';
 
-test.describe('Verify articles', () => {
-  test(
+loggedInTest.describe('Verify articles', () => {
+  loggedInTest(
     'reject creating article without title',
-    { tag: ['@GAD-R04-01', '@GAD-R07-03', '@logged'] },
+    { tag: ['@GAD-R04-01', '@GAD-R07-03'] },
     async ({ addArticleView, page }) => {
       // Arrange
       const expectedErrorMessage = 'Article was not created';
@@ -14,7 +14,11 @@ test.describe('Verify articles', () => {
       const articleData = prepareRandomArticle();
       articleData.title = '';
 
-      const responsePromise = waitForResponse({ page, url: '/api/articles' });
+      const responsePromise = waitForResponse({
+        page,
+        url: '/api/articles',
+        method: 'POST',
+      });
       // Act
       await addArticleView.createArticle(articleData);
       const response = await responsePromise;
@@ -25,9 +29,9 @@ test.describe('Verify articles', () => {
     },
   );
 
-  test(
+  loggedInTest(
     'reject creating article without body',
-    { tag: ['@GAD-R04-01', '@GAD-R07-03', '@logged'] },
+    { tag: ['@GAD-R04-01', '@GAD-R07-03'] },
     async ({ addArticleView, page }) => {
       // Arrange
       const expectedErrorMessage = 'Article was not created';
@@ -35,7 +39,11 @@ test.describe('Verify articles', () => {
       const articleData = prepareRandomArticle();
       articleData.body = '';
 
-      const responsePromise = waitForResponse({ page, url: '/api/articles' });
+      const responsePromise = waitForResponse({
+        page,
+        url: '/api/articles',
+        method: 'POST',
+      });
       // Act
       await addArticleView.createArticle(articleData);
       const response = await responsePromise;
@@ -45,10 +53,10 @@ test.describe('Verify articles', () => {
     },
   );
 
-  test.describe('title length', () => {
-    test(
-      'reject creating article with title exceeding 128 signs',
-      { tag: ['@GAD-R04-02', '@GAD-R07-03', '@logged'] },
+  loggedInTest.describe('title length', () => {
+    loggedInTest(
+      'reject creating article with title exceeding 128 characters',
+      { tag: ['@GAD-R04-02', '@GAD-R07-03'] },
       async ({ addArticleView, page }) => {
         // Arrange
         const expectedErrorMessage = 'Article was not created';
@@ -56,7 +64,11 @@ test.describe('Verify articles', () => {
         const articleData = prepareRandomArticle(129);
 
         // Act
-        const responsePromise = waitForResponse({ page, url: '/api/articles' });
+        const responsePromise = waitForResponse({
+          page,
+          url: '/api/articles',
+          method: 'POST',
+        });
         await addArticleView.createArticle(articleData);
         const response = await responsePromise;
         // Assert
@@ -67,9 +79,9 @@ test.describe('Verify articles', () => {
       },
     );
 
-    test(
-      'create article with title with 128 signs',
-      { tag: ['@GAD-R04-02', '@logged'] },
+    loggedInTest(
+      'create article with title with 128 characters',
+      { tag: ['@GAD-R04-02'] },
       async ({ addArticleView }) => {
         // Arrange
         const articleData = prepareRandomArticle(128);
@@ -84,15 +96,15 @@ test.describe('Verify articles', () => {
       },
     );
 
-    test(
+    loggedInTest(
       'should return created article from API',
-      { tag: ['@GAD-R07-04', '@logged'] },
+      { tag: ['@GAD-R07-04'] },
       async ({ addArticleView, page }) => {
         // Arrange
         const articleData = prepareRandomArticle();
         const responsePromise = waitForResponse({
           page,
-          url: '/api/articles',
+          url: '/api/articles/',
           method: 'GET',
         });
 

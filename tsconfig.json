@@ -7,10 +7,8 @@
     "noEmit": true,
     "types": ["node"],
     "paths": {
-      "@_src/*": ["./src/*"],
-      "@_pw-config": ["./playwright.config.ts"],
-      "@_config/*": ["./config/*"]
+      "@_src/*": ["./src/*"]
     }
   },
-  "include": ["playwright.config.ts", "config", "src", "tests"]
+  "include": ["playwright.config.ts", "src", "tests"]
 }

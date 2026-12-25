@@ -1,35 +1,21 @@
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
+import { expect, test } from '@_src/fixtures';
 
 test.describe('Verify service main pages', () => {
-  test('home page title @GAD-R01-01', async ({ homePage }) => {
-    //Arrange
-    const expectedHomePageTitle = 'GAD';
+  test('home page title', { tag: '@GAD-R01-01' }, async ({ page }) => {
+    await page.goto('/');
 
-    // Assert
-    const title = await homePage.getTitle();
-    expect(title).toContain(expectedHomePageTitle);
+    await expect(page).toHaveTitle('🦎 GAD');
   });
 
-  test('articles page title @GAD-R01-02', async ({ articlesPage }) => {
-    //Arrange
-    const expectedArticlesTitle = 'Articles';
+  test('articles page title', { tag: '@GAD-R01-02' }, async ({ page }) => {
+    await page.goto('/articles.html');
 
-    // Assert
-    const title = await articlesPage.getTitle();
-    expect(title).toContain(expectedArticlesTitle);
+    await expect(page).toHaveTitle(/Articles/);
   });
 
-  test('comments page title @GAD-R01-02', async ({ commentsPage }) => {
-    //Arrange
-    const expectedCommentsTitle = 'Comments';
+  test('comments page title', { tag: '@GAD-R01-02' }, async ({ page }) => {
+    await page.goto('/comments.html');
 
-    // Assert
-    const title = await commentsPage.getTitle();
-    expect(title).toContain(expectedCommentsTitle);
-  });
-
-  test('home page title simple', async ({ page }) => {
-    await page.goto('');
-    await expect(page).toHaveTitle(/GAD/);
+    await expect(page).toHaveTitle(/Comments/);
   });
 });

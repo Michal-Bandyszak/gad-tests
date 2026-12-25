@@ -1,9 +1,9 @@
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
+import { expect, test } from '@_src/fixtures';
 import { waitForResponse } from '@_src/ui/utils/wait.util';
 
 test.describe('Verify search component for articles', () => {
   test(
-    'go button should fetch articles',
+    'GO button should fetch articles',
     { tag: '@GAD-R07-01' },
     async ({ articlesPage, page }) => {
       //Arrange

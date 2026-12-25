@@ -1,50 +1,41 @@
-import { MainMenuComponent } from '@_src/ui/components/main-menu.component';
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
+import { expect, test } from '@_src/fixtures';
 
 test.describe('Verify menu main button', () => {
-  test('comments button navigates to comments page @GAD-R01-03', async ({
-    page,
-  }) => {
-    //Arrange
-    const expectedCommentsTitle = 'Comments';
-    const menuComponent = new MainMenuComponent(page);
+  test(
+    'comments button navigates to comments page',
+    { tag: '@GAD-R01-03' },
+    async ({ articlesPage, page }) => {
+      // Act
+      await articlesPage.mainMenu.clickCommentButton();
 
-    //Act
-    await page.goto('/Articles');
-    const commentsPage = await menuComponent.clickCommentButton();
-    const title = await commentsPage.getTitle();
+      // Assert
+      await expect(page).toHaveTitle(/Comments/);
+    },
+  );
 
-    //Assert
-    expect(title).toContain(expectedCommentsTitle);
-  });
+  test(
+    'articles button navigates to articles page',
+    { tag: '@GAD-R01-03' },
+    async ({ commentsPage, page }) => {
+      // Act
+      await commentsPage.mainMenu.clickArticlesButton();
 
-  test('articles button navigates to articles page @GAD-R01-03', async ({
-    page,
-  }) => {
-    //Arrange
-    const expectedArticlesTitle = 'Articles';
-    const menuComponent = new MainMenuComponent(page);
+      // Assert
+      await expect(page).toHaveTitle(/Articles/);
+    },
+  );
 
-    //Act
-    await page.goto('/Comments');
-    const articlesPage = await menuComponent.clickArticlesButton();
-    const title = await articlesPage.getTitle();
+  test(
+    'home page button navigates to main page',
+    { tag: '@GAD-R01-03' },
+    async ({ articlesPage, page }) => {
+      // Act
+      await articlesPage.mainMenu.clickHomePageButton();
 
-    //Assert
-    expect(title).toContain(expectedArticlesTitle);
-  });
-
-  test('home page button navigates to main page @GAD-R01-03', async ({
-    articlesPage,
-  }) => {
-    // Arrange
-    const expectedHomePageTitle = 'GAD';
-
-    // Act
-    const homepage = await articlesPage.mainMenu.clickHomePageButton();
-    const title = await homepage.getTitle();
-
-    // Assert
-    expect(title).toContain(expectedHomePageTitle);
-  });
+      // Assert
+      // Every page title contains "GAD", so the URL is what proves the move.
+      await expect(page).toHaveURL('/');
+      await expect(page).toHaveTitle('🦎 GAD');
+    },
+  );
 });

@@ -1,49 +1,36 @@
-import { expect, test } from '@_src/ui/fixtures/merge.fixture';
-import { LoginUserModel } from '@_src/ui/models/user.model';
-import { testUser1 } from '@_src/ui/test-data/user.data';
+import { expect, test } from '@_src/fixtures';
+import { LoginUserModel } from '@_src/models/user.model';
 
 test.describe('Verify login', () => {
   test(
     'User login test with correct credentials',
     { tag: '@GAD-R02-01' },
-    async ({ loginPage }) => {
-      // Arrange
-      const expectedWelcomeTitle = 'Welcome';
-
+    async ({ loginPage, page, workerUser }) => {
       // Act
-      const welcomePage = await loginPage.login(testUser1);
-      const title = await welcomePage.getTitle();
+      await loginPage.login(workerUser);
 
-      //Assert
-      expect(title).toContain(expectedWelcomeTitle);
+      // Assert
+      await expect(page).toHaveTitle(/Welcome/);
     },
   );
 
   test(
     'Reject login test with incorrect password',
-    {
-      tag: '@GAD-R02-01',
-      annotation: {
-        type: 'Happy path',
-        description: 'Basic happy path test for login',
-      },
-    },
-    async ({ loginPage }) => {
+    { tag: ['@GAD-R02-01', '@unhappy_path'] },
+    async ({ loginPage, page, workerUser }) => {
       // Arrange
       const expectedLoginError = 'Invalid username or password';
-      const expectedLoginTitle = 'Login';
       const loginUserData: LoginUserModel = {
-        userEmail: testUser1.userEmail,
+        userEmail: workerUser.userEmail,
         userPassword: 'Incorrect password',
       };
 
       // Act
       await loginPage.login(loginUserData);
 
-      //Assert
+      // Assert
       await expect.soft(loginPage.loginError).toHaveText(expectedLoginError);
-      const title = await loginPage.getTitle();
-      expect(title).toContain(expectedLoginTitle);
+      await expect(page).toHaveTitle(/Login/);
     },
   );
 });
